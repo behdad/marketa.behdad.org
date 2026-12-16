@@ -41,6 +41,11 @@ The root `index.html` is a lightweight, reverse-chronological hub for the publis
 invitation feature in `egg-hunt.html` and a new game feature in `loft-day.html` unless there is a
 strong architectural reason to create another public file.
 
+`loft-worker.js` covers only the game URLs under `/loft-day`. Navigation tries the network first.
+The worker checks the HTML ending and the three script hashes before replacing the offline page.
+Keep the script list in sync with the HTML. Artwork and media use an explicit allowlist.
+Run `node tests/offline.mjs` to check an online visit, interrupted update, and offline relaunch.
+
 Supporting boundaries are:
 
 - `chat.js`, `chat-knowledge.json`, and `wrangler.jsonc`: the Cloudflare chat Worker and its stable

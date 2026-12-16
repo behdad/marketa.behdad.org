@@ -20,6 +20,10 @@ required.
 Use **EN / CZ** to choose a language, or open `/rsvp?lang=cz` for Czech or `/rsvp?lang=en`
 for English. Your choice is remembered.
 
+For offline play, open [Loft Day](/loft-day) online first and give it time to save the rooms
+and artwork. Reopen that link or the installed app to play offline. Songs can be saved as you
+play them. Live services, Doom, Linux, and Python still need a connection.
+
 The opening promise is the shape of the day: **Explore → Party → Road Trip**. Select **CLICK ME**.
 On the RSVP page, click or tap the game before using `Enter` or `Space`; those keys stay inactive
 while you are reading the invitation. The game-only Loft Day page is keyboard-ready immediately.

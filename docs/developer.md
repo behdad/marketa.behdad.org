@@ -41,10 +41,13 @@ The root `index.html` is a lightweight, reverse-chronological hub for the publis
 invitation feature in `egg-hunt.html` and a new game feature in `loft-day.html` unless there is a
 strong architectural reason to create another public file.
 
-`loft-worker.js` covers only the game URLs under `/loft-day`. Navigation tries the network first.
+`loft-worker.js` covers only the game URLs under `/loft-day`. Both game URLs share one cached
+page, including visits with language or date parameters. Only a cache miss, worker installation,
+or an explicit `?fresh=…` visit fetches the page. Change the worker when shipping a new game
+version so existing installations pick it up.
 The worker checks the HTML ending and the three script hashes before replacing the offline page.
 Keep the script list in sync with the HTML. Artwork and media use an explicit allowlist.
-Run `node tests/offline.mjs` to check an online visit, interrupted update, and offline relaunch.
+Run `node tests/offline.mjs` to check cache-first navigation, interrupted refresh, and offline relaunch.
 
 Supporting boundaries are:
 

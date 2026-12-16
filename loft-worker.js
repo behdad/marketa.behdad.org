@@ -25,6 +25,7 @@ async function verifiedScript(cache, path, hash, signal) {
 async function navigation(request, installing = false) {
   const cache = await caches.open(CACHE);
   const previous = await cache.match(HOME);
+  if (previous && !installing && !new URL(request.url).searchParams.has("fresh")) return previous;
   const controller = new AbortController();
   const timer = previous && setTimeout(() => controller.abort(), 8000);
   let response;

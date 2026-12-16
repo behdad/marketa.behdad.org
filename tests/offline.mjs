@@ -8,13 +8,14 @@ import { setTimeout as wait } from "node:timers/promises";
 
 const root = fs.realpathSync(new URL("../", import.meta.url));
 const html = fs.readFileSync(path.join(root, "loft-day.html"), "utf8");
-let mode = "first";
+let mode = "first", pageRequests = 0;
 const server = http.createServer((req, res) => {
   if (mode === "offline") return req.socket.destroy();
   const name = new URL(req.url, "http://localhost").pathname;
   res.setHeader("Cache-Control", "no-store");
   if (name.endsWith("/probe.wasm")) return res.end("online only");
   if (name === "/loft-day" || name === "/loft-day.html") {
+    pageRequests++;
     res.setHeader("Content-Type", "text/html");
     let body = html.replace("<head>", '<head><meta name="revision" content="' + mode + '">');
     if (mode === "broken") body = body.slice(0, 50000);
@@ -62,9 +63,9 @@ try {
     if (result.exceptionDetails) throw Error(result.exceptionDetails.exception.description);
     return result.result.value;
   }
-  async function visit(state, expected, route = "/loft-day") {
+  async function visit(state, expected, route = "/loft-day", fresh = false) {
     mode = state;
-    const url = base + route + "?lang=cz&test=" + state;
+    const url = base + route + "?lang=cz&" + (fresh ? "fresh=" : "test=") + state;
     await call("Page.navigate", { url });
     await until(() => evaluate('location.href === ' + JSON.stringify(url) +
       ' && !!window.__endAttract && !!navigator.serviceWorker.controller'), state);
@@ -79,9 +80,14 @@ try {
   assert.deepEqual(await evaluate(range), [206, 10]);
   const runtimes = 'Promise.all(["doom", "linux", "pyodide"].map(dir => fetch("/" + dir + "/probe.wasm").then(r => r.ok, () => false)))';
   assert.deepEqual(await evaluate(runtimes), [true, true, true]);
-  await visit("updated", "updated");
-  await visit("broken", "updated");
-  await visit("mismatch", "updated");
+  const installed = pageRequests;
+  await visit("repeat", "first");
+  await visit("alias", "first", "/loft-day.html");
+  assert.equal(pageRequests, installed, "warm visits must not fetch game HTML");
+  await visit("updated", "updated", "/loft-day", true);
+  await visit("broken", "updated", "/loft-day", true);
+  await visit("mismatch", "updated", "/loft-day", true);
+  assert.equal(pageRequests, installed + 3, "explicit refreshes must reach the server");
   await call("Network.clearBrowserCache", {});
   await visit("offline", "updated");
   assert.deepEqual(await evaluate(runtimes), [false, false, false]);

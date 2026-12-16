@@ -284,7 +284,8 @@ cannot relight or strand the blacklight.
 Birthday dates and headwear use the registry's exact month/day. The Party lifecycle tick calls
 `__tickBirthdayCake`: after twenty quiet, attended seconds on the Garden floor, it starts the existing
 cake animation without navigation or announcements. The `birthday-cake` checkpoint adapter remembers
-dates already celebrated; date changes cancel the active cake. Calendar clicks only select birthday
+dates already celebrated; date changes cancel the active cake. Only wedding weekends send date invitations through `deliverDateInvite`.
+Calendar clicks only select birthday
 dates. `loft.calendar.birthday.list()` remains read-only; birthday preview actions and the B shortcut
 are removed. Phone restore drops legacy `bd_*` greetings and pending celebrations.
 

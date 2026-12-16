@@ -792,6 +792,8 @@ var PROBE_HARNESS = [
   "    if (window.__applyDateOccasion) window.__applyDateOccasion();",
   "    dayBanner = el('occasion-banner');",
   "    ok('special day: a named holiday reuses the preview occasion ribbon', !!dayBanner && /spooky season/i.test(dayBanner.textContent));",
+  "    window.__deliverDateInvite();",
+  "    ok('special day: Halloween stays free of postcards and greeting texts', !window.__shareCard && !window.__phoneMessageReceived('hol_spooky') && !window.__deferredPhoneMessages().includes('hol_spooky'));",
   "    history.replaceState(null, '', '?date=2031-07-12');",
   "    if (window.__applySeasonDate) window.__applySeasonDate();",
   "    if (window.__applyDateOccasion) window.__applyDateOccasion();",
@@ -1246,43 +1248,6 @@ var MEALS_HARNESS = [
   "</script>"
 ].join("\n");
 
-// ── special-day automatic card phase gate ───────────────────────────────────
-// This runs through the real loft-day alias because that route is the card's production owner;
-// the main probe harness stays on rsvp.html so game-only alias behavior cannot affect its tests.
-var SHARE_GATE_HARNESS = [
-  '<pre id="__report" style="position:fixed;left:-9999px">pending</pre>',
-  "<script>",
-  "(function () {",
-  "  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }",
-  "  var report = { errors: [], asserts: [] };",
-  "  function finish() { report.errors = window.__errs; document.getElementById('__report').textContent = JSON.stringify(report); }",
-  "  function ok(l, c, d) { report.asserts.push({ label: l, ok: !!c, detail: c ? '' : String(d || '') }); }",
-  "  async function run() {",
-  "    await sleep(300);",
-  "    history.replaceState(null, '', '?date=2031-07-11');",
-  "    if (window.__applySeasonDate) window.__applySeasonDate();",
-  "    if (window.__applyDateOccasion) window.__applyDateOccasion();",
-  "    try { localStorage.removeItem('shareAutoShown:occ-wedding:2031-07-11'); } catch (e) {}",
-  "    var calls = 0; window.__shareCard = function () { calls++; return Promise.resolve('test'); };",
-  "    if (window.__retryShareAutoShow) window.__retryShareAutoShow();",
-  "    ok('special day: automatic event card stays closed during phase one', calls === 0, 'calls=' + calls);",
-  "    if (window.__setGardenParty) window.__setGardenParty(true, false);",
-  "    await sleep(50);",
-  "    ok('special day: first party starts phase two for the event card', !!window.__secondRound);",
-  "    ok('special day: automatic event card releases at the phase-two boundary', calls === 1, 'calls=' + calls);",
-  "    if (window.__retryShareAutoShow) window.__retryShareAutoShow();",
-  "    await sleep(1000);",
-  "    ok('special day: automatic event card remains once-per-day after release', calls === 1, 'calls=' + calls);",
-  "    if (window.__resetShareAutoShow) window.__resetShareAutoShow();",
-  "    if (window.__retryShareAutoShow) window.__retryShareAutoShow();",
-  "    ok('special day: a game reset re-arms the automatic event card', calls === 2, 'calls=' + calls);",
-  "    try { localStorage.removeItem('shareAutoShown:occ-wedding:2031-07-11'); } catch (e) {}",
-  "  }",
-  "  setTimeout(function () { run().catch(function (e) { window.__errs.push('harness: ' + String(e && e.stack || e)); }).then(finish); }, 200);",
-  "})();",
-  "</script>"
-].join("\n");
-
 // ── node-side driver ─────────────────────────────────────────────────────────
 var failures = 0;
 function pass(msg) { console.log("  ✓ " + msg); }
@@ -1298,12 +1263,11 @@ function fail(msg, detail) {
   if (!ONLY || "cascade".indexOf(ONLY) === 0) jobs.cascade = lib.runPage("rsvp.html", CASCADE_HARNESS, 9000, CHROME_OPTS);
   if (!ONLY || "gates".indexOf(ONLY) === 0) jobs.gates = lib.runPage("rsvp.html", GATES_HARNESS, 12000, CHROME_OPTS);
   if (!ONLY || "probes".indexOf(ONLY) === 0) jobs.probes = lib.runPage("rsvp.html", PROBE_HARNESS, 52000, PROBE_CHROME_OPTS); // includes the persistent opening guide + latest-popup-aware message-coach delay
-  if (!ONLY || "sharegate".indexOf(ONLY) === 0) jobs.sharegate = lib.runPage("loft-day.html", SHARE_GATE_HARNESS, 5000, CHROME_OPTS);
   if (!ONLY || "fullscreen".indexOf(ONLY) === 0) jobs.fullscreen = lib.runPage("loft-day.html", LOFT_FULLSCREEN_HARNESS, 7000, CHROME_OPTS);
   if (!ONLY || "persian".indexOf(ONLY) === 0) jobs.persian = lib.runPage("rsvp.html", PERSIAN_HARNESS, 9000, CHROME_OPTS);
   if (!ONLY || "meals".indexOf(ONLY) === 0) jobs.meals = lib.runPage("rsvp.html", MEALS_HARNESS, 12000, CHROME_OPTS);
   if (!Object.keys(jobs).length) {
-    fail("unknown --only value: " + ONLY + " (use cascade|gates|probes|sharegate|fullscreen|persian|meals)");
+    fail("unknown --only value: " + ONLY + " (use cascade|gates|probes|fullscreen|persian|meals)");
   }
   var names = Object.keys(jobs);
   var results = {};
@@ -1361,17 +1325,6 @@ function fail(msg, detail) {
       var diff = p.resetDiff.filter(function (d) { return RESET_DIFF_ALLOW.indexOf(d) === -1; });
       if (diff.length === 0) pass("reset: strip class-state matches the load snapshot (no stranded classes)");
       else fail("reset: stranded class-state diffs vs load snapshot", diff.slice(0, 25).join("\n") + (diff.length > 25 ? "\n... and " + (diff.length - 25) + " more" : ""));
-    }
-  }
-
-  if (results.sharegate !== undefined) {
-    var sg = results.sharegate;
-    if (!sg) {
-      fail("special-day share gate harness reported (page error before load, or budget too small)");
-    } else {
-      if (sg.errors.length) fail("special-day share gate: no uncaught JS errors", sg.errors.slice(0, 12).join("\n"));
-      else pass("special-day share gate: no uncaught JS errors");
-      sg.asserts.forEach(function (a) { if (a.ok) pass(a.label); else fail(a.label, a.detail); });
     }
   }
 

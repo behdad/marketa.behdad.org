@@ -64,7 +64,7 @@ async function probe() {
   check(!window.__phoneMessageThread().includes('bd_baharak') && window.__phoneMessageThread().includes('cue_calendar') &&
     !window.__partyMessageRevealGateState().queued.includes('bd_baharak'),
     'Continue discards old birthday greetings and queued announcements while retaining ordinary messages');
-  check(window.__shareOccasion().kind !== 'birthday' && !window.__shareBirthdayOcc && !window.__queueBirthdayCelebration,
+  check(!window.__shareBirthdayOcc && !window.__queueBirthdayCelebration,
     'birthday postcard and reveal owners are removed');
   ticks(25);
   check(!state().party && !state().cake, 'the quiet cake never starts a party');

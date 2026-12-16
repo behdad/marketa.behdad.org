@@ -173,7 +173,7 @@ try {
       // Capture readiness has its own event-driven regression. This matrix owns modal geometry,
       // target islands, and the Party control sequence, so keep thumbnail work out of its timing.
       window.__dollhouseCapturesReady=function(){return true;};
-      if(window.__shareCloseModal)window.__shareCloseModal();if(window.__resetPartyExitHint)window.__resetPartyExitHint();
+      if(window.__resetPartyExitHint)window.__resetPartyExitHint();
       if(window.__setSeenRooms)window.__setSeenRooms(["kitchen","garden","cuddly"]);
       var preBall=document.getElementById("garden-disco-ball"),phase1={opacity:getComputedStyle(preBall).opacity,pointer:getComputedStyle(preBall).pointerEvents};
       var area=document.getElementById("hunt-fullscreen-area");

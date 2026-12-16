@@ -45,11 +45,6 @@ function harness(lang) {
       out.samples.push(sample("phone",document.querySelector(".phone-close"),document.querySelector(".psb-right")));
       window.__loftControllers.phone.set(false);
 
-      await window.__shareCard(); await new Promise(function(resolve){setTimeout(resolve,50);});
-      var share=document.querySelector(".sharecard-box");
-      out.samples.push(sample("sharecard",share.querySelector(".sharecard-x"),share.querySelector(".sharecard-img")));
-      out.sharecard=box(share);
-      window.__shareCloseModal();
       var continueHit=document.querySelector(".entrance-roadtrip-camp-wisdom-continue-hit");
       var continueFace=document.querySelector(".entrance-roadtrip-camp-wisdom-continue-face");
       out.continueControl={hit:box(continueHit),face:box(continueFace),svgHit:authoredBox(continueHit),svgFace:authoredBox(continueFace)};
@@ -94,8 +89,6 @@ function check(ok, message, detail) {
     check(sample.appearance==="none", sample.name + " close resets native button appearance", sample.appearance);
     check(!sample.overlap, sample.name + " close stays clear of adjacent content", sample);
   });
-  check(report.sharecard.top>=0 && report.sharecard.bottom<=report.viewport[1]+1,
-    "share-card modal stays vertically reachable", { viewport:report.viewport, box:report.sharecard });
   check(report.continueControl.svgHit.height>=64 && report.continueControl.svgFace.height===27,
     "camp Continue enlarges only its transparent pointer target", report.continueControl);
   if (spec.width>520) {

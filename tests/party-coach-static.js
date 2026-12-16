@@ -17,7 +17,6 @@ var HARNESS = String.raw`<pre id="__report">pending</pre>
         if (window.__removeClickMe) window.__removeClickMe();
         if (window.__finishOpeningGuide) window.__finishOpeningGuide();
         if (window.__endAttract) window.__endAttract();
-        if (window.__shareCloseModal) window.__shareCloseModal();
         if (window.__resetPartyExitHint) window.__resetPartyExitHint();
         window.__dollhouseCapturesReady = function () { return true; };
         if (window.__setSeenRooms) window.__setSeenRooms(["kitchen", "garden", "cuddly"]);
@@ -32,7 +31,6 @@ var HARNESS = String.raw`<pre id="__report">pending</pre>
         var dots = document.getElementById("hunt-dots");
         var bottomNav = document.getElementById("hunt-bottom-nav");
         if (window.__setGardenParty) window.__setGardenParty(false, true);
-        if (window.__shareCloseModal) window.__shareCloseModal();
         if (window.__hideMessageThumb) window.__hideMessageThumb(true);
         if (window.__hideCallRing) window.__hideCallRing();
         if (window.__showPartyExplorationCoach) window.__showPartyExplorationCoach();
